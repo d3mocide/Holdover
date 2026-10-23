@@ -84,7 +84,7 @@ tokens, with 44 px summaries; they make no catch-probability or gear-causation c
 
 ## 4. Colour
 
-Three themes, switchable in Settings. **A theme is only a palette**: every component reads tokens and contains no
+Four themes, switchable in Settings. **A theme is only a palette**: every component reads tokens and contains no
 literal colours. Fir & Steelhead is the default.
 
 ### Tokens (exact copies of `theme.css`)
@@ -149,17 +149,17 @@ Rules:
 
 ### Contrast (computed from the tokens; keep at least these)
 
-| Pair | Fir | Redband | Night Bite |
-| --- | --- | --- | --- |
-| `--text` on `--bg` | 15.9 | 15.4 | 16.6 |
-| `--text-quiet` on `--bg` | 8.3 | 8.6 | 8.3 |
-| `--alert` on `--land` | 6.5 | 6.4 | 7.1 |
-| `--fresh-1` on `--land` | 13.5 | 11.6 | 12.7 |
-| `--fresh-2` on `--land` | 9.0 | 8.7 | 7.0 |
-| `--fresh-3` on `--land` | 4.7 | 5.6 | 4.2 |
-| `--gauge` on `--land` | 7.9 | 8.2 | 14.8 |
-| `--accent` on `--bg` | 7.5 | 5.7 | 9.6 |
-| `--on-primary` on `--primary` | 5.4 | 6.3 | 5.5 |
+| Pair | Fir | Redband | Night Bite | Daybreak |
+| --- | --- | --- | --- | --- |
+| `--text` on `--bg` | 15.9 | 15.4 | 16.6 | 13.2 |
+| `--text-quiet` on `--bg` | 8.3 | 8.6 | 8.3 | 5.9 |
+| `--alert` on `--land` | 6.5 | 6.4 | 7.1 | 5.1 |
+| `--fresh-1` on `--land` | 13.5 | 11.6 | 12.7 | 5.3 |
+| `--fresh-2` on `--land` | 9.0 | 8.7 | 7.0 | 5.1 |
+| `--fresh-3` on `--land` | 4.7 | 5.6 | 4.2 | 4.5 |
+| `--gauge` on `--land` | 7.9 | 8.2 | 14.8 | 5.9 |
+| `--accent` on `--bg` | 7.5 | 5.7 | 9.6 | 5.6 |
+| `--on-primary` on `--primary` | 5.4 | 6.3 | 5.5 | 6.3 |
 
 Text needs 4.5:1, graphics and map marks 3:1. Recompute for any palette change.
 
@@ -260,8 +260,7 @@ turns all transitions and animations off.
 3. Keep the role meanings: lime-slot = this week, accent = action and warning, gauge = its own colour.
 4. Screenshot map, sheet, planner, settings and log-trip on desktop and phone, and run axe.
 5. Update this guide's token block and table in the same commit.
-6. A **light theme** is planned but not designed (ROADMAP, Phase 13): it needs its own glass, map and icon treatment
-   written up here first.
+6. Daybreak is the light palette (ROADMAP, Phase 13); its glass, map and icon treatment is specified below.
 
 ## 12. Do and don't
 
@@ -275,3 +274,23 @@ turns all transitions and animations off.
 | Bundle fonts and glyphs | Load anything from a CDN at runtime |
 | Add icons to `icons.js` | Paste ad-hoc SVG or add an icon library |
 | Keep pins brightest on the map | Add decoration that competes with data |
+
+## Daybreak light theme (Phase 13)
+
+Daybreak is an opt-in fourth palette: warm paper ground, dark fir text, pale coastal water and a clay action accent. Dense light glass stays nearly opaque under text; fine dark borders, pale controls and softer shadows replace dark-theme treatments. Map labels keep dark text/halos; markers retain their existing shapes and contrast-tested theme colours. The default remains Fir & Steelhead. All views, native controls, selected icons, popups, chart bands and mobile navigation must be checked at phone/tablet/desktop sizes. Theme selection is local, persists offline and changes neither personal data nor ranking inputs.
+
+```css
+/* tokens:daybreak */
+--bg: #f5f3ea; --surface: #ffffff; --line: #c6cfc3;
+--primary: #2f6b52; --accent: #a63f21; --alert: #b33135;
+--text: #172c28; --text-quiet: #4e625c;
+--fresh-1: #366b21; --fresh-2: #116e61; --fresh-3: #536c8a;
+--land: #eeeadd; --forest: #d4e0cd; --water: #c6dfe4; --river: #236982; --shore: #527d88; --road: #aaa48f; --road-minor: #d1cbb9;
+--gauge: #185d86; --warn: #805813; --glow-1: rgba(17, 110, 97, 0.04); --glow-2: rgba(166, 63, 33, 0.03);
+--glass: color-mix(in srgb, var(--bg) 96%, transparent); --glass-strong: var(--bg); --glass-dense: color-mix(in srgb, var(--bg) 98%, transparent);
+--glass-line: rgba(23, 44, 40, 0.18); --glass-fill: rgba(23, 44, 40, 0.035); --hair: rgba(23, 44, 40, 0.18);
+--attribution-filter: none; --control-fill: rgba(255, 255, 255, 0.85); --hover-fill: rgba(23, 44, 40, 0.06);
+--panel-shadow: 0 8px 28px rgba(23, 44, 40, 0.12); --dense-shadow: 0 10px 30px rgba(23, 44, 40, 0.14); --control-shadow: 0 4px 12px rgba(23, 44, 40, 0.12);
+```
+
+Daybreak uses white text on primary and accent fills. Contrast values are included in the shared table. The original dark themes retain their palettes. Tide browsing lives under Gauges in a dense card with 44 px station/date controls, a semantic high/low table, Pacific times with timezone abbreviations, feet MLLW, retrieval time, stale/missing labels and official NOAA/ODFW links. High/low words carry meaning alongside colour.

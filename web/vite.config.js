@@ -32,7 +32,7 @@ export default defineConfig({
         runtimeCaching: [
           {
             // A saved-water dashboard should show current stored conditions online, with a cache fallback offline.
-            urlPattern: ({ url }) => /^\/api\/waterbodies\/\d+$/.test(url.pathname),
+            urlPattern: ({ url }) => /^\/api\/waterbodies\/\d+$/.test(url.pathname) || url.pathname === '/api/coast/tides',
             handler: 'NetworkFirst',
             options: { cacheName: 'api-reads', networkTimeoutSeconds: 3 }
           },

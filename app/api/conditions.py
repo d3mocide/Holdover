@@ -17,6 +17,12 @@ from app.sources import nws
 router = APIRouter()
 
 
+@router.get('/coast/tides')
+def tide_predictions(session: Session = Depends(get_session)):
+    from app.sources.tides import cached
+    return cached(session)
+
+
 @router.get("/gauges/{gauge_id}/seasonal")
 def seasonal_flow(gauge_id: int, date_: date | None = Query(None, alias="date"), session: Session = Depends(get_session)):
     from app import seasonal

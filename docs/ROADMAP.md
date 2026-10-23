@@ -18,7 +18,8 @@ seasonal-flow software with all v0.8.0 trip preparation/Favorites/forecast and v
 and amd64/arm64 image publication passed; the downloaded amd64 image passed its startup/HTTP smoke test with
 disposable data. See [CHANGELOG.md](../CHANGELOG.md) and the latest [BUILD_LOG.md](BUILD_LOG.md) evidence.
 The seasonal live-data gate remains open; downloads stay disabled without the server-only USGS key. Production
-was last checked read-only on 2026-10-22 at 0.6.0. Production rollout, physical-device and field gates remain open.
+was checked read-only on 2026-10-22 at 0.9.0, with its scheduler running, ten sources fresh and seasonal history
+explicitly disabled. Physical-device, day-long production monitoring and field gates remain open.
 
 ## At a glance
 
@@ -35,8 +36,8 @@ was last checked read-only on 2026-10-22 at 0.6.0. Production rollout, physical-
 | 9 | Hardening and first deployment | In progress |
 | 10 | Journal depth and journal-informed scoring | Done |
 | 11 | More sources and statewide coverage | In progress |
-| 12 | Coast and marine | Planned |
-| 13 | Light theme | Planned |
+| 12 | Coast and marine | In progress |
+| 13 | Light theme | In progress |
 
 Phases 1-5 are the original handoff's. 6-8 were added during the build. 9-13 are the remaining work, including the
 handoff's "Later" items (its phase 6), split so each can be finished and checked on its own.
@@ -189,6 +190,9 @@ its server.
 - [ ] Delete the legacy USGS fallback (`USGS_API=legacy`) once USGS retires the old endpoint
 - [x] Per-address login throttle that works behind a proxy (`TRUSTED_PROXY_HOPS`; tested with spoofed headers)
 - [ ] **Run the published image on the owner's Raspberry Pi**: v0.7.0 image publication to ghcr.io passed for amd64 + arm64 on 2026-10-19; Pi installation remains unverified
+- [x] Owner deployed v0.9.0 to `holdover.int.d3mo.us`; read-only health check on 2026-10-22 confirms version,
+      active scheduler, ten fresh sources, reachable configured LLM and key-disabled historical downloads. This
+      does not establish the host hardware, physical-phone, Secure-cookie or day-long monitoring gates.
 - [x] Separate dev stack (`docker-compose.dev.yml`: reload, Vite, own volumes), built and run 2026-10-18
 - [x] Journal hardening: late offline arrivals reach other devices; drafts are owner-checked and cleared on shared-device removal;
       offline day bundles match the date and fishery; JSON/CSV export includes the device's unsynced entries
@@ -227,7 +231,7 @@ same-device account isolation. Chromium software evidence is in the 2026-10-20 P
 **Carried forward:** personal comparison thresholds and scoring are unvalidated heuristics, cover all species because
 trip targets were not recorded, and do not control for effort. Physical-phone/field qualification stays in Phase 9.
 Seasonal historical flow baselines remain a separate Phase 11 item. Journal recommendations were approved and
-merged into main on 2026-10-20; they remain unreleased.
+merged into main on 2026-10-20 and released in v0.9.0 on 2026-10-22.
 
 ## Phase 11: More sources and statewide coverage
 
@@ -261,12 +265,36 @@ terms recorded in `docs/sources.md`, fixtures, tests, a stale badge and a credit
 
 ## Phase 12: Coast and marine
 
-**Status:** Planned. Tides, coastal and marine layers. Out of v1 scope by decision. NOAA CO-OPS has a documented, free tides API (verified with South Beach); see [data-source-options.md](data-source-options.md).
+**Status:** In progress. Owner authorized starting coast/marine on 2026-10-22 while production hardening runs.
+
+**First gate:** browse five NOAA reference stations under Gauges, select a Pacific date, distinguish high/low
+predictions from observations/current forecasts, retain cached tides offline and label missing/stale data. Stop
+for owner feedback before expanding the coastal data model or adding marine layers.
+
+- [x] NOAA metadata provenance, source-policy review and captured prediction fixtures
+- [x] Raw-first bounded background prediction cache and public read-only API; no personal tables or migrations
+- [x] Coast & tides browsing, feet MLLW, Pacific timestamps, saved coverage window and official source links
+- [x] Browser/offline/contrast software gate: 36 full coast scans, three real offline reloads and five live station responses
+- [ ] Owner review of this first coast/tide browsing gate
+- [ ] Coastal map layers and deliberate verified fishing/access locations
+- [ ] NWS marine forecasts and NDBC wave/buoy context; each source needs its own terms/fixture/live gate
+- [ ] Marine fishing planning/gear/species scope and official regulation links; tide heights never imply safe access
+
+The first gate is limited to astronomical high/low predictions at Port Orford, Charleston, Southbeach, Garibaldi
+and Astoria (Tongue Point), copied from NOAA station metadata. No new fishing pin or automatic nearest-station
+claim is made. Details and limits: [coast-and-tides.md](coast-and-tides.md).
 
 ## Phase 13: Light theme
 
-**Status:** Planned. The token system supports it; the palette, map and icon treatment need designing and a
-[BRAND.md](BRAND.md) section first.
+**Status:** In progress. Owner authorized starting the light theme on 2026-10-22.
+
+- [x] Daybreak palette, dense light glass, controls, shadows, map and icon treatment specified in [BRAND.md](BRAND.md)
+- [x] Fourth opt-in theme in Settings; existing dark themes/default retained; local/offline preference
+- [x] All-view/all-theme desktop/tablet/phone software gate: 168 full axe scans, 135 map-marker checks, screenshots,
+      plus 42 final Daybreak scans after light-shadow/attribution polish (see latest build-log evidence)
+- [ ] Owner visual review and physical-phone/outdoor readability
+
+Stop at this visual/software gate for feedback. No automatic OS-theme switching is added.
 
 ---
 

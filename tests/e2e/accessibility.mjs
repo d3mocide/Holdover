@@ -16,7 +16,8 @@ try {
     const p = await ctx.newPage(); const errors = [];
     p.on('pageerror', (e) => errors.push(e.message));
     await p.goto(BASE);
-    for (const [theme, label] of [['fir', 'Fir & Steelhead'], ['redband', 'Redband'], ['nightbite', 'Night Bite']]) {
+    for (const [theme, label] of [['fir', 'Fir & Steelhead'], ['redband', 'Redband'], ['nightbite', 'Night Bite'], ['daybreak', 'Daybreak']]) {
+      if (process.env.THEME && process.env.THEME !== theme) continue;
       await nav(p, 'Settings');
       await p.getByRole('radio', { name: label, exact: true }).check();
       const scan = async (view) => {

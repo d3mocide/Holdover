@@ -95,3 +95,9 @@ httpx got 200 from waterservices.usgs.gov, api.weather.gov and services.arcgis.c
 - Gauge site numbers, names and coordinates in `app/seed.py` were checked against the live USGS service. Which gauge represents which waterbody (`GAUGE_LINKS`) is my judgement: review it.
 - OHA waterbody names are matched to the seed with the same exact-after-generic-words rule as report items (`Detroit Lake` matches `Detroit Reservoir`). Unmatched OHA waters get no marker; they are not guessed.
 - Favorited waterbodies (any account's) get hourly NWS refreshes. Favorites are per account: see `docs/accounts.md`.
+
+## NOAA CO-OPS tides (Phase 12, reviewed 2026-10-22)
+
+Owner authorized starting coast/marine on 2026-10-22. Use the documented [data API](https://api.tidesandcurrents.noaa.gov/api/prod/) and [metadata API](https://api.tidesandcurrents.noaa.gov/mdapi/prod/), not HTML scraping. NOAA's [open-data policy](https://www.noaa.gov/organization/information-technology/policy-oversight) allows public reuse; credit NOAA CO-OPS without implying endorsement. Read the [CO-OPS disclaimer](https://tidesandcurrents.noaa.gov/disclaimers.html): predictions are distinct from observations and are not local navigation or fishing-safety advice. API robots returned HTTP 403 (no readable policy), and the public-site robots returned 404. Neither was bypassed; the explicit documented API interface is used.
+
+First gate: Oregon harmonic tide-prediction stations from NOAA metadata; bounded seven-day high/low predictions in GMT, feet above MLLW. Store each raw response before parsing. Identifying USER_AGENT plus application=Holdover; one request at a time, at most one station per scheduled job, daily refresh and failure backoff. No browser requests to NOAA, no personal data sent, no new fishing/access coordinates. Marine forecasts and NDBC waves are deferred.

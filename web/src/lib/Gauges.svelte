@@ -4,6 +4,7 @@
   import PageHeader from './PageHeader.svelte';
   import { floodShort, floodElevated } from './floodText.js';
   import ZonePicker from './ZonePicker.svelte';
+  import Tides from './Tides.svelte';
   import { SORTS, sortGauges, medianText, unusual, qualityReadings, readingStale, gaugeStale } from './gaugeText.js';
   let { zone = 'willamette', zones = [], onzone = () => {} } = $props();
   let gauges = $state([]);
@@ -17,6 +18,7 @@
   <PageHeader icon="gauge" title="Gauges" color="var(--gauge)" description={note || 'USGS values are provisional.'} />
   {#if error}<p role="alert">Couldn't load gauges ({error}).</p>{/if}
   <ZonePicker {zones} {zone} {onzone} />
+  <a class="btn" href="#coast-tides">Coast &amp; tides</a>
   <div class="chips" role="group" aria-label="Sort gauges">
     {#each SORTS as [k, label]}<button class="chip" aria-pressed={sort === k} onclick={() => (sort = k)}>{label}</button>{/each}
   </div>
@@ -39,6 +41,7 @@
       </li>
     {/each}
   </ul>
+  <Tides />
 </div>
 <style>
   .page { display: flex; flex-direction: column; gap: 10px; padding: 16px 16px 28px; height: 100%; overflow-y: auto; }

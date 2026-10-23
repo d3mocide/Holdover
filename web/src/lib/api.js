@@ -27,6 +27,7 @@ export const api = {
   schedule: (start = null, end = null, zone = 'willamette') => req(`/api/schedule?zone=${zone}${start ? `&start=${start}&end=${end}` : ''}`),
   waterbodyList: () => req('/api/waterbodies'),
   gauges: (zone = 'willamette') => req(`/api/gauges?zone=${zone}`),
+  tides: () => req('/api/coast/tides'),
   gaugeHistory: (id, hours = 168) => req(`/api/gauges/${id}/history?hours=${hours}`),
   day: (id, date, fishery = 'trout', refresh = true) => req(`/api/day/${id}?date=${date}&fishery=${fishery}${refresh ? '' : '&refresh=false'}`),
   spots: (date, fishery, home = null, zone = 'willamette') =>

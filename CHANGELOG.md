@@ -6,6 +6,15 @@ in [docs/BUILD_LOG.md](docs/BUILD_LOG.md).
 
 ## Unreleased
 
+**Coast & tides (first gate).** NOAA CO-OPS reference-station browsing under Gauges, predicted high/low times in
+Pacific time and feet above MLLW, exact saved coverage, retrieval/stale labels and cached offline reads. Five
+Oregon instrument locations come from NOAA metadata; no fishing-access or safety claim is made. The server
+warms one due station per hourly job and retains the last good response on failure. No new schema, key or dependency.
+
+**Daybreak.** A fourth opt-in light theme with warm paper, dark fir text, pale coastal water, dense light glass,
+softer shadows and contrast-tested controls/icons. Fir & Steelhead remains the default. Both features are
+unreleased; marine forecasts, waves/buoys, coastal map layers and outdoor phone qualification remain open.
+
 ## 0.9.0
 
 **Seasonal flow context.** River details, Plan and day views show a documented historical median/middle-50% band,

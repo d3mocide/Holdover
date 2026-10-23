@@ -108,7 +108,7 @@ def _brand_theme(name: str) -> dict[str, str]:
 
 def test_brand_tokens_match_theme_css():
     derived = {"--on-accent", "--on-primary"}  # computed from other tokens, documented in prose
-    for theme in ("fir", "redband", "nightbite"):
+    for theme in ("fir", "redband", "nightbite", "daybreak"):
         css, brand = _css_theme(theme), _brand_theme(theme)
         for k in derived:
             css.pop(k, None)
@@ -130,12 +130,13 @@ def _ratio(a: str, b: str) -> float:
 
 def test_brand_contrast_table_matches_the_real_colours():
     brand = read("docs/BRAND.md")
-    themes = ("fir", "redband", "nightbite")
+    themes = ("fir", "redband", "nightbite", "daybreak")
     tokens = {t: _css_theme(t) for t in themes}
     tokens["fir"]["--on-primary"] = tokens["fir"]["--text"]
     tokens["redband"]["--on-primary"] = tokens["redband"]["--text"]
     tokens["nightbite"]["--on-primary"] = "#ffffff"
-    rows = re.findall(r"^\|\s*`(--[\w-]+)` on `(--[\w-]+)`\s*\|\s*([\d.]+)\s*\|\s*([\d.]+)\s*\|\s*([\d.]+)\s*\|$", brand, flags=re.M)
+    tokens["daybreak"]["--on-primary"] = "#ffffff"
+    rows = re.findall(r"^\|\s*`(--[\w-]+)` on `(--[\w-]+)`\s*\|\s*([\d.]+)\s*\|\s*([\d.]+)\s*\|\s*([\d.]+)\s*\|\s*([\d.]+)\s*\|$", brand, flags=re.M)
     assert len(rows) >= 8, "contrast table not found in BRAND.md"
     for fg, bg, *claimed in rows:
         for theme, said in zip(themes, claimed):

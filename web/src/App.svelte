@@ -230,12 +230,12 @@
   /* The toggle straddles the panel's right edge (desktop) or its top edge (phone). The arrow is the trend_steady icon, rotated. */
   .ptoggle { position: absolute; z-index: 4; top: 50%; left: calc(96px + var(--panel-w, 380px) - 22px); width: 44px; height: 44px; margin-top: -22px; padding: 0; border-radius: 999px;
     background: var(--glass-dense); backdrop-filter: var(--glass-blur-dense); -webkit-backdrop-filter: var(--glass-blur-dense); border: 1px solid var(--glass-line); color: var(--text);
-    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4); transition: left 0.25s ease; }
+    box-shadow: var(--control-shadow); transition: left 0.25s ease; }
   .ptoggle :global(svg) { transform: rotate(180deg); transition: transform 0.2s ease; }
   .shell.collapsed .ptoggle { left: 92px; } .shell.collapsed .ptoggle :global(svg) { transform: none; }
-  .rail, .offline, .layers, .legend { background: var(--glass); backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur); border: 1px solid var(--glass-line); box-shadow: 0 8px 32px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.06); }
+  .rail, .offline, .layers, .legend { background: var(--glass); backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur); border: 1px solid var(--glass-line); box-shadow: var(--panel-shadow); }
   /* Layers and Legend are small buttons until opened: clear chrome glass like the rail, dense once their text list is showing. */
-  .planner, .sheetwrap, .layers.open, .legend.open { background: var(--glass-dense); backdrop-filter: var(--glass-blur-dense); -webkit-backdrop-filter: var(--glass-blur-dense); border: 1px solid var(--glass-line); box-shadow: 0 12px 40px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.06); }
+  .planner, .sheetwrap, .layers.open, .legend.open { background: var(--glass-dense); backdrop-filter: var(--glass-blur-dense); -webkit-backdrop-filter: var(--glass-blur-dense); border: 1px solid var(--glass-line); box-shadow: var(--dense-shadow); }
   .rail { grid-column: 1; z-index: 3; border-radius: 20px; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 12px 0; }
   .logo { margin-bottom: 12px; }
   .navbtn { flex-direction: column; border: 0; background: none; width: 56px; height: 56px; gap: 2px; border-radius: 12px; color: var(--text-quiet); padding: 0; }
@@ -283,7 +283,7 @@
     .shell.drawer .lgl { display: none; }
     /* It opens right beside the panel it came from (Journal, Gear, ...), not at the far edge of the screen. */
     .overlay { inset: 16px auto 16px calc(96px + var(--panel-w, 0px) + var(--panel-gap, 16px)); width: min(520px, calc(100% - 128px - var(--panel-w, 0px))); border-radius: 20px; background: var(--glass-dense); backdrop-filter: var(--glass-blur-dense); -webkit-backdrop-filter: var(--glass-blur-dense);
-      border: 1px solid var(--glass-line); box-shadow: 0 12px 40px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.06); }
+      border: 1px solid var(--glass-line); box-shadow: var(--dense-shadow); }
   }
   /* Only when the top row would collide (panel or card, pill, Legend, Layers, zoom, sheet) do the pill and Legend drop to the bottom-left,
      Legend as an icon. A Plan panel is wider than the Map card, so it needs more room. */

@@ -9,7 +9,7 @@
   import Storage from './Storage.svelte';
   import Credits from './Credits.svelte';
   let { theme, onTheme, onChanged, wbList = [], invite = null, picking = false, onpick, oninvitedone } = $props();
-  const themes = [['fir', 'Fir & Steelhead'], ['redband', 'Redband'], ['nightbite', 'Night Bite']];
+  const themes = [['fir', 'Fir & Steelhead'], ['redband', 'Redband'], ['nightbite', 'Night Bite'], ['daybreak', 'Daybreak']];
   let health = $state(null);
   $effect(() => { api.health().then((h) => (health = h)).catch(() => (health = null)); });
 </script>

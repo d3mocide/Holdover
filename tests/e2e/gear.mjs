@@ -11,6 +11,7 @@ const pull = (p) => p.evaluate(() => fetch('/api/sync/pull', { credentials: 'sam
 const axe = async (p, label) => { await p.evaluate(axeSrc); const r = await p.evaluate(() => axe.run(document, { runOnly: ['wcag2a','wcag2aa','wcag21aa','best-practice'], rules: { region: { enabled: false } } })); ok(r.violations.length === 0, `axe: ${label} has no violations` + (r.violations.length ? ' -> ' + r.violations.map(v => v.id + ':' + v.nodes[0].target.join(' ')).join('; ') : '')); };
 
 const ctx = await b.newContext({ viewport: { width: 1440, height: 900 } });
+if (process.env.THEME) await ctx.addInitScript(theme => localStorage.setItem('holdover.theme', theme), process.env.THEME);
 const p = await ctx.newPage(); p.on('pageerror', e => console.log('pageerror', e.message));
 await p.goto(BASE); await p.waitForTimeout(3000);
 await login(p, 'boss', 'correct-horse-battery'); await p.reload(); await p.waitForTimeout(3500);
@@ -130,7 +131,9 @@ ok(e1.catches.filter(c => !c.deleted).length === 0 && e1.catches.some(c => c.del
 ok(e1.trips.filter(t => !t.deleted).length === 1, 'the trip itself is untouched');
 
 // ---- another account sees none of it and cannot reference it
-const ctx2 = await b.newContext({ viewport: { width: 1440, height: 900 } }); const q = await ctx2.newPage();
+const ctx2 = await b.newContext({ viewport: { width: 1440, height: 900 } });
+if (process.env.THEME) await ctx2.addInitScript(theme => localStorage.setItem('holdover.theme', theme), process.env.THEME);
+const q = await ctx2.newPage();
 await q.goto(BASE); await q.waitForTimeout(2500); await login(q, 'sam', 'sams-long-password'); await q.reload(); await q.waitForTimeout(3000);
 await nav(q, 'Gear'); await q.waitForTimeout(600);
 ok(await q.getByText('No gear yet').isVisible(), "a second account sees none of boss's gear");
@@ -150,7 +153,9 @@ const after = await pull(p);
 ok(after.gear.some(g => g.name === 'Offline spoon'), 'after reconnecting the offline item synced to the account');
 
 // ---- phone
-const pc = await b.newContext({ viewport: { width: 393, height: 852 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true }); const ph = await pc.newPage();
+const pc = await b.newContext({ viewport: { width: 393, height: 852 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
+if (process.env.THEME) await pc.addInitScript(theme => localStorage.setItem('holdover.theme', theme), process.env.THEME);
+const ph = await pc.newPage();
 await ph.goto(BASE); await ph.waitForTimeout(2500); await login(ph, 'boss', 'correct-horse-battery'); await ph.reload(); await ph.waitForTimeout(3500);
 await nav(ph, 'Gear'); await ph.waitForTimeout(1500);
 await ph.screenshot({ path: process.env.SHOTS ? process.env.SHOTS + '/gear-phone.png' : undefined });

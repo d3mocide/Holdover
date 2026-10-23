@@ -1,0 +1,11 @@
+import assert from 'node:assert/strict';
+import { pacificDay, tidesOn, tideStale } from './tideText.js';
+assert.equal(pacificDay('2026-10-22T04:38:00Z'), '2026-10-21');
+assert.equal(pacificDay('2026-11-01T08:30:00Z'), '2026-11-01');
+const station = { as_of: '2026-10-22T12:00:00Z', stale: false, predictions: [{ at: '2026-10-22T04:38:00Z', kind: 'H', height_ft: 6.535 }, { at: '2026-10-23T04:00:00Z', kind: 'L', height_ft: -1 }] };
+assert.equal(tidesOn(station, '2026-10-21').length, 1);
+assert.equal(tidesOn(station, '2026-10-25').length, 0);
+assert.equal(tideStale(station, Date.parse('2026-10-22T13:00:00Z')), false);
+assert.equal(tideStale(station, Date.parse('2026-10-25T13:00:00Z')), true);
+assert.equal(tideStale({ ...station, stale: true }), true);
+assert.equal(tideStale({ ...station, as_of: '2099-01-01' }), true);

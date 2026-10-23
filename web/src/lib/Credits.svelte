@@ -10,6 +10,7 @@
     ['Fire danger', 'Oregon Department of Forestry', 'https://gisapps.odf.oregon.gov/firerestrictions/PFR.html', 'Covers lands ODF protects. Check ODF for restrictions and closures.'],
     ['Wildfire perimeters', 'National Interagency Fire Center (interagency data)', 'https://data-nifc.opendata.arcgis.com', 'Perimeters can lag a new fire. A nearby fire is not by itself a closure.'],
     ['River flood status', 'NOAA National Water Prediction Service', 'https://water.noaa.gov', 'NOAA\'s own flood category; not every river has flood stages.'],
+    ['Tide predictions', 'NOAA CO-OPS', 'https://tidesandcurrents.noaa.gov', 'Predicted high/low heights above MLLW, not observations or tidal currents.'],
     ['Fish passage counts', 'Oregon Department of Fish & Wildlife, via Columbia River DART (University of Washington)', 'https://www.cbr.washington.edu/dart/query/adult_daily', 'Counted at the Willamette Falls fishway; a few days behind.'],
     ['Map data', 'OpenStreetMap contributors (ODbL), tiles from Protomaps', 'https://www.openstreetmap.org/copyright', null],
     ['Map software', 'MapLibre GL JS', 'https://maplibre.org', null],

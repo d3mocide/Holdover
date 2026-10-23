@@ -1,4 +1,8 @@
 :root {
+  --attribution-filter: invert(1) opacity(0.7);
+  --control-fill: rgba(0, 0, 0, 0.28); --hover-fill: rgba(255, 255, 255, 0.08);
+  --panel-shadow: 0 8px 32px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  --dense-shadow: 0 12px 40px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.06); --control-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
   --glass: color-mix(in srgb, var(--bg) 58%, transparent);
   --glass-strong: color-mix(in srgb, var(--bg) 78%, transparent);
   --glass-line: rgba(255, 255, 255, 0.09);
@@ -42,6 +46,20 @@
   --on-accent: var(--bg); --on-primary: #ffffff;
 }
 
+:root[data-theme='daybreak'] {
+  --bg: #f5f3ea; --surface: #ffffff; --line: #c6cfc3;
+  --primary: #2f6b52; --accent: #a63f21; --alert: #b33135;
+  --text: #172c28; --text-quiet: #4e625c;
+  --fresh-1: #366b21; --fresh-2: #116e61; --fresh-3: #536c8a;
+  --land: #eeeadd; --forest: #d4e0cd; --water: #c6dfe4; --river: #236982; --shore: #527d88; --road: #aaa48f; --road-minor: #d1cbb9;
+  --gauge: #185d86; --warn: #805813; --glow-1: rgba(17, 110, 97, 0.04); --glow-2: rgba(166, 63, 33, 0.03);
+  --glass: color-mix(in srgb, var(--bg) 96%, transparent); --glass-strong: var(--bg); --glass-dense: color-mix(in srgb, var(--bg) 98%, transparent);
+  --glass-line: rgba(23, 44, 40, 0.18); --glass-fill: rgba(23, 44, 40, 0.035); --hair: rgba(23, 44, 40, 0.18);
+  --attribution-filter: none; --control-fill: rgba(255, 255, 255, 0.85); --hover-fill: rgba(23, 44, 40, 0.06);
+  --panel-shadow: 0 8px 28px rgba(23, 44, 40, 0.12); --dense-shadow: 0 10px 30px rgba(23, 44, 40, 0.14); --control-shadow: 0 4px 12px rgba(23, 44, 40, 0.12);
+  --on-accent: #ffffff; --on-primary: #ffffff; color-scheme: light;
+}
+
 * { box-sizing: border-box; }
 html, body, #app { height: 100%; margin: 0; }
 body {
@@ -66,7 +84,7 @@ button.primary { background: var(--accent); border-color: var(--accent); color: 
 button.chip[aria-pressed='true'] { background: var(--primary); border-color: var(--primary); color: var(--on-primary); }
 button.chip { border-radius: 999px; min-height: 44px; }
 input[type='text'], input[type='search'], input[type='password'], input[type='datetime-local'], input[type='date'], input[type='time'], select {
-  min-height: 44px; border-radius: 10px; border: 1px solid var(--hair); background: rgba(0, 0, 0, 0.28);
+  min-height: 44px; border-radius: 10px; border: 1px solid var(--hair); background: var(--control-fill);
   color: var(--text); padding: 0 12px; font: 400 14px 'IBM Plex Sans', sans-serif; width: 100%; min-width: 0;
 }
 /* The open list of a native select is drawn by the browser from the option's own colours: the select's translucent background
@@ -83,18 +101,18 @@ label { display: block; margin-bottom: 4px; color: var(--text-quiet); font-size:
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 .glass { background: var(--glass); backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur);
-  border: 1px solid var(--glass-line); box-shadow: 0 8px 32px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.06); }
+  border: 1px solid var(--glass-line); box-shadow: var(--panel-shadow); }
 
 .glass-dense { background: var(--glass-dense); backdrop-filter: var(--glass-blur-dense); -webkit-backdrop-filter: var(--glass-blur-dense);
-  border: 1px solid var(--glass-line); box-shadow: 0 12px 40px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.06); }
+  border: 1px solid var(--glass-line); box-shadow: var(--dense-shadow); }
 .eyebrow { font-size: 11px; font-weight: 600; letter-spacing: 0.09em; text-transform: uppercase; color: var(--text-quiet); }
-button:hover:not(:disabled):not(.primary) { background: rgba(255, 255, 255, 0.08); }
+button:hover:not(:disabled):not(.primary) { background: var(--hover-fill); }
 button.primary { font-weight: 600; }
 
 /* Branded checkbox + radio: replaces the browser defaults */
 input[type='checkbox'], input[type='radio'] {
   appearance: none; -webkit-appearance: none; flex: none; width: 20px; height: 20px; margin: 0; cursor: pointer;
-  border: 1.5px solid var(--text-quiet); background: rgba(0, 0, 0, 0.25); display: inline-grid; place-content: center;
+  border: 1.5px solid var(--text-quiet); background: var(--control-fill); display: inline-grid; place-content: center;
   transition: background 0.15s, border-color 0.15s;
 }
 input[type='checkbox'] { border-radius: 6px; }
@@ -115,20 +133,20 @@ input[type='radio']:checked::after { content: ''; width: 10px; height: 10px; bor
 
 /* MapLibre controls: glass, themed icons */
 .maplibregl-ctrl-group.maplibregl-ctrl-group { background: var(--glass); backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur);
-  border: 1px solid var(--glass-line); border-radius: 14px; box-shadow: 0 8px 32px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.06); overflow: hidden; }
+  border: 1px solid var(--glass-line); border-radius: 14px; box-shadow: var(--panel-shadow); overflow: hidden; }
 .maplibregl-ctrl-group.maplibregl-ctrl-group button { width: 44px; height: 44px; min-height: 0; border-radius: 0; border: 0; background: transparent; }
 .maplibregl-ctrl-group.maplibregl-ctrl-group button + button { border-top: 1px solid var(--hair); }
-.maplibregl-ctrl-group.maplibregl-ctrl-group button:hover:not(:disabled) { background: rgba(255, 255, 255, 0.08); }
+.maplibregl-ctrl-group.maplibregl-ctrl-group button:hover:not(:disabled) { background: var(--hover-fill); }
 .maplibregl-ctrl-group .maplibregl-ctrl-icon { background-image: none !important; background-color: var(--text);
   -webkit-mask: var(--ico) center / 20px no-repeat; mask: var(--ico) center / 20px no-repeat; }
 .maplibregl-ctrl-group .maplibregl-ctrl-zoom-in .maplibregl-ctrl-icon { --ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M12 5v14M5 12h14'/%3E%3C/svg%3E"); }
 .maplibregl-ctrl-group .maplibregl-ctrl-zoom-out .maplibregl-ctrl-icon { --ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M5 12h14'/%3E%3C/svg%3E"); }
 .maplibregl-ctrl-attrib.maplibregl-compact, .maplibregl-ctrl-attrib { background: var(--glass) !important; backdrop-filter: var(--glass-blur); border: 1px solid var(--glass-line); border-radius: 10px; color: var(--text-quiet); }
 .maplibregl-ctrl-attrib a { color: var(--text-quiet) !important; }
-.maplibregl-ctrl-attrib-button { filter: invert(1) opacity(0.7); }
+.maplibregl-ctrl-attrib-button { filter: var(--attribution-filter); }
 .maplibregl-popup { z-index: 3; }
 .maplibregl-popup-content { background: var(--glass-dense) !important; backdrop-filter: var(--glass-blur-dense); color: var(--text); border: 1px solid var(--glass-line);
-  border-radius: 14px !important; box-shadow: 0 12px 40px rgba(0, 0, 0, 0.45) !important; padding: 10px 14px !important; font: 400 13px/1.4 'IBM Plex Sans', system-ui, sans-serif; }
+  border-radius: 14px !important; box-shadow: var(--panel-shadow) !important; padding: 10px 14px !important; font: 400 13px/1.4 'IBM Plex Sans', system-ui, sans-serif; }
 .maplibregl-popup-anchor-bottom .maplibregl-popup-tip { border-top-color: var(--glass-dense) !important; }
 .maplibregl-popup-anchor-top .maplibregl-popup-tip { border-bottom-color: var(--glass-dense) !important; }
 .maplibregl-popup-anchor-left .maplibregl-popup-tip { border-right-color: var(--glass-dense) !important; }
@@ -168,7 +186,7 @@ input::placeholder { color: color-mix(in srgb, var(--text-quiet) 75%, transparen
 input[type='file'] { width: 100%; color: var(--text-quiet); font: 400 13px 'IBM Plex Sans', sans-serif; }
 input[type='file']::file-selector-button { min-height: 44px; margin-right: 12px; padding: 0 16px; border-radius: 10px; border: 1px solid var(--hair);
   background: var(--glass-fill); color: var(--text); font: 500 14px 'IBM Plex Sans', sans-serif; cursor: pointer; }
-input[type='file']::file-selector-button:hover { background: rgba(255, 255, 255, 0.08); }
+input[type='file']::file-selector-button:hover { background: var(--hover-fill); }
 fieldset { min-width: 0; }
 .stat-dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; flex: none; }
 .stat-dot.ok { background: var(--fresh-2); } .stat-dot.bad { background: var(--accent); }

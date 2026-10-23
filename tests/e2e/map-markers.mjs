@@ -28,7 +28,7 @@ try {
       await route.fulfill({ response: res, json: data });
     });
     await p.goto(BASE);
-    for (const [theme, label] of [['fir', 'Fir & Steelhead'], ['redband', 'Redband'], ['nightbite', 'Night Bite']]) {
+    for (const [theme, label] of [['fir', 'Fir & Steelhead'], ['redband', 'Redband'], ['nightbite', 'Night Bite'], ['daybreak', 'Daybreak']]) {
       await p.getByRole('button', { name: 'Settings', exact: true }).first().click();
       await p.getByRole('radio', { name: label, exact: true }).check();
       await p.getByRole('button', { name: 'Map', exact: true }).first().click();

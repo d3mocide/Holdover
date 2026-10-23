@@ -11,8 +11,8 @@ sync, accounts, gear, offline or UI code changes (see AGENTS.md).
 | `gear.mjs` | Starter catalog, items, setups, the trip picker, stats, trip editing, your history on the sheet, the pack list, sync, offline create, cross-account isolation, axe on every gear view | 46 |
 | `hardening.mjs` | Offline anonymous JSON/CSV export, shared-device draft clearing and cancellation, account-switch draft isolation, late offline arrival on a second device, exact-date day cache | 14 |
 | `day-cache.mjs` | Vite modules: v2 journal upgrade preserved, separate dates and fisheries, no future-day substitution, no guessing legacy fishery, Oregon evening date, cached trip capture | 10 |
-| `accessibility.mjs` | Full axe and screenshots of Settings, Reports, Gear, Map, Legend, Rivers, River history, Favorites, search, Plan, Day, Journal, Log trip and Gauges in three themes at phone, tablet and desktop widths; phone title bounds | 126 scans |
-| `map-markers.mjs` | All overlapping layers reachable, reports first, gauge timestamp and offline aging, close-target bounds, waterbody action, picker/card axe and screenshots across themes and screen sizes. Browser-only synthetic responses | 102 checks, including 18 axe scans |
+| `accessibility.mjs` | Full axe and screenshots of Settings, Reports, Gear, Map, Legend, Rivers, River history, Favorites, search, Plan, Day, Journal, Log trip and Gauges in four themes at phone, tablet and desktop widths; phone title bounds | 168 scans |
+| `map-markers.mjs` | All overlapping layers reachable, reports first, gauge timestamp and offline aging, close-target bounds, waterbody action, picker/card axe and screenshots across themes and screen sizes. Browser-only synthetic responses | 135 checks, including 24 axe scans |
 | `fire-perimeters.mjs` | No automatic perimeter text, one incident name per popup despite duplicate fragments, update time/source, 44px close, popup behind expanded Explore with clickable collapse control, fire layer toggle and axe in all themes/sizes. Browser-only synthetic perimeter | 84 checks, including 9 axe scans |
 | `advisory-rings.mjs` | Red warning-ring pixels, unobscured centre marker, direct ring clicks, overlap chooser access, advisory toggle, dashed legend and axe in all themes/screen sizes. Explicit browser-only synthetic markers | 66 checks, including 9 axe scans |
 | `map-layout.mjs` | Shared title/icon alignment on six pages; matching Explore/Plan dimensions and title size; 900px control separation; edge collapse/restore; Explore underline selectors and header; nearby creek/reservoir choices, distinct schedule weeks and correct selection. Browser-only synthetic schedules | 171 checks, including 12 axe scans |
@@ -20,6 +20,7 @@ sync, accounts, gear, offline or UI code changes (see AGENTS.md).
 | `trip-preparation-ui.mjs` | Favorites, zone/trip offline previews, plan-date handoff, photo wording, cancellation/reuse, quota and storage budget, all themes and phone/tablet/desktop; full axe and screenshots | 92 checks, including 36 axe scans |
 | `journal-advice.mjs` | Optional Map/Plan rankings, explicit public/personal scores, comparable trips including zero catches, lure/setup evidence, all themes/sizes, airplane-mode reload, reconnect adoption and shared-device account isolation. Synthetic journal and public comparison fixtures on a disposable gear instance | 114 checks, including 36 full axe scans |
 | `seasonal-flow.mjs` | River/Plan/day charts, sample coverage/text values, stale/insufficient/key-disabled states, Settings, all themes/sizes and real service-worker/IndexedDB offline reload. Requires `seed-seasonal.py` on a disposable river fixture | 180 checks, including 64 full axe scans |
+| `coast-daybreak.mjs` | Tide high/low table, ready/stale/missing states, 44px controls, selected light theme persistence and actual airplane-mode cache reloads at three sizes and all four themes. Explicit synthetic browser responses | 36 full axe scans plus 3 offline reloads |
 | `ranking-race.mjs` | Delays previous-fishery Map and Plan responses until after the selected fishery renders; verifies obsolete results cannot replace it. Disposable fixture; browser-only synthetic rankings | 2 scenarios |
 | `area-forecasts.mjs` | Area forecast value/distance/time, stale badge, distinct missing-area/unavailable-date states, overflow, screenshots and full axe in all three themes at phone/tablet/desktop widths. Explicit browser-only synthetic forecasts | 138 checks, including 45 axe scans |
 | `rivers.mjs` | Direct river browsing and marker clicks, populated charts, measurement switching, Favorites, cross-zone search, unpinned waters, offline river reload, phone fit | 12 |
@@ -84,7 +85,7 @@ The river suite needs populated chart observations on its own disposable instanc
 
 `seed-river-history.py` adds explicitly synthetic observations only to a disposable `/tmp/holdover-...` database;
 it refuses other locations and never overwrites rows. These are chart fixtures, not real readings. The expanded
-accessibility suite covers Reports, Gear, Rivers, River history, Favorites, water search, Legend and Gauges too: 126 scans in total, with no
+accessibility suite covers Reports, Gear, Rivers, River history, Favorites, water search, Legend and Gauges too: 168 scans in total, with no
 landmark rule disabled.
 
 ## offline.mjs
@@ -105,3 +106,5 @@ Verified in headless Chromium only. iOS and Android (storage quotas, service-wor
 Screen) are untested; see ROADMAP Phase 9.
 
 The new trip suites need synthetic statewide coverage: `python scripts/make_test_pmtiles.py /tmp/holdover-YOUR-FIXTURE/data/tiles/oregon.pmtiles -124.9,41.9,-116.4,46.4`. Never install these toy tiles on dev/production. The legacy offline suite uses global SQL counts, so run it on its own fresh fixture with only its `e2e` account writes.
+
+For targeted light-theme checks, `THEME=daybreak node tests/e2e/accessibility.mjs` runs the 42-scan matrix; the default still runs all four themes (168 scans). `THEME=daybreak node tests/e2e/gear.mjs` exercises forms/stats/account isolation and phone layout in Daybreak. `coast-daybreak.mjs` requires only a fresh disposable gear fixture and toy tiles; it intercepts NOAA-cache API responses, never contacts NOAA, and removes its routes before the actual offline reloads.

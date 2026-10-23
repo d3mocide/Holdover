@@ -822,3 +822,55 @@ The release image index digest is `sha256:0534b66933f8be46966d34cdf5e31b55df035e
   a real Pi, physical-phone qualification, Postgres migration 0010 or authenticated historical USGS downloads.
   The owner can now back up production, pin `HOLDOVER_TAG=0.9.0`, pull and recreate the service using
   [operations](operations.md#upgrades). No existing data volume or production record was modified.
+
+### 2026-10-22 · this commit · Phases 12 and 13 · First coast/tides and Daybreak gates
+Owner authorized starting coast/marine and a light theme while Phase 9 runs on the real server. Read-only
+production health confirmed **0.9.0**, scheduler active, ten sources fresh, configured/reachable LLM and
+key-disabled seasonal downloads. Recorded that deployment without claiming phone, Pi, cookie or day-long soak
+qualification. Started `codex/coast-and-daybreak` from main; both phases remain In progress for owner feedback.
+- **Coast first gate:** Gauges now has a direct Coast & tides link to five NOAA CO-OPS reference stations,
+  station/date controls and a semantic predicted high/low table. Explicit feet MLLW, Pacific times/PST/PDT,
+  retrieval time, exact saved coverage, stale/missing states and official NOAA/ODFW links. Instrument coordinates
+  and names are copied from captured NOAA metadata, not invented/geocoded fishing access. Marine forecasts,
+  waves/buoys, coastal map layers and marine fishing planning remain separate unchecked work.
+- **Source boundary:** documented NOAA APIs, reuse/disclaimer and robots results before data requests. Stored the
+  complete metadata response before parsing, retained it under `/tmp`, and committed an exact five-record subset
+  with provenance. Saved an unmodified South Beach prediction fixture. In a separate disposable database,
+  fetched one bounded seven-day response for each of the five stations; all succeeded with 27–28 events and raw
+  storage before parsing. The hourly job handles one due station, daily successful refresh and six-hour failure
+  backoff. Invalid/partial/conflicting/nonfinite/out-of-window data retains the last good raw response, labelled
+  stale. Public API reads only stored data. Source health remains stale while any station is missing/stale rather
+  than treating one warm station as full coverage. No new table, migration, dependency, key or personal-data path.
+- **Daybreak:** documented the palette, light glass/map/icon/control treatment and contrast values before coding.
+  Added an opt-in fourth theme; Fir remains default. Moved shared shadows, control fills and attribution inversion
+  into tokens so light mode gets nearly opaque paper surfaces and softer shadows. Fixed the attribution icon
+  that screenshot review found white-on-light. Existing dark palettes and primary application layout remain.
+  Theme preference survives reload and airplane mode. Updated BRAND and its token/four-theme contrast tests.
+- **Verified:** final full backend **265 passed**; frontend logic tests (26 file suites) and production build pass;
+  document consistency **10 passed**. New regressions cover real station provenance, UTC predictions, malformed
+  data/NaN/conflicts/gaps, raw-before-parse, bounded requests/backoff, last-good retention, public no-fetch API,
+  partial-warm health, Pacific date/DST separation and local aging. Initial focused gate was 28 passed; after the
+  aggregate-health regression the final full suite includes 265 tests. No existing assertion was weakened.
+- **Browser evidence:** new coast gate **36 full axe scans**, four themes × three sizes × ready/stale/missing,
+  plus **3 real airplane-mode reloads** retaining cached tides and Daybreak. General suite **168 full scans**,
+  map overlap/gauge popup **135 checks including 24 full axe scans**, all zero violations. Final Daybreak-only
+  general rerun **42 full scans**, zero violations after shadow/attribution polish. Accounts **37/37**, Daybreak
+  gear/forms/offline/account isolation **46/46**, airplane-mode journal/maps **12/12** pass. Gear retains its
+  existing scoped axe configuration; the general/coast/marker scans use full axe. Test predictions/tiles are
+  explicitly synthetic only in disposable browser fixtures. Screenshots inspected on phone/tablet/desktop.
+- **Ran and looked:** separately inspected desktop and phone Daybreak on the actual local Vite app with its real
+  installed Oregon basemap and real stored readings/tides. The existing dev scheduler was found already active;
+  hot-reloaded source started gradually warming NOAA stations in its public raw cache. No synthetic data was
+  installed there and no personal rows/photos/pins were changed. Its installed backend version metadata remains
+  0.8.0, while Vite/source binds serve this branch. Production was only read, never redeployed. Screenshots/logs
+  are retained under `/tmp/holdover-coast-*` and `/tmp/holdover-daybreak-*`.
+- **Found/fixed in validation:** the first coast browser run timed out waiting for the missing state
+  (`locator.waitFor: Timeout 30000ms exceeded`) because stale-while-revalidate returned an earlier cached tide
+  response after reload. Tide reads now use network-first with cache fallback; final ready/stale/missing and
+  actual offline scenarios pass. Corrected the synthetic ready fixture to include a future event, so it can
+  genuinely assert absence of the expiry badge rather than calling an expired series ready. Existing frontend
+  warnings and Starlette/httpx deprecation remain.
+- **Not verified / stop gate:** physical phones/outdoor readability, real coastal interpretation/navigation,
+  marine forecasts/waves, Postgres execution, new packaged-image qualification or production rollout of these
+  features. No release/version bump, merge, push or tag was made. Stop for owner review of the first tide and
+  light-theme gates; the roadmap keeps the remaining work explicit.
