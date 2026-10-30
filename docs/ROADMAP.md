@@ -324,6 +324,7 @@ Stop at this visual/software gate for feedback. No automatic OS-theme switching 
 
 ## Backlog (unscheduled)
 
+- [ ] **Revisit in January 2027: ODFW Recreation Report.** ODFW paused the per-zone sections on 2026-10-24 while it revamps the report and says a new one launches "later this year". Until then the weekly job reports the pause and keeps the last report. When the new report is live: read its structure, update `app/sources/odfw_report.py` and its fixture, decide whether to use the unzoned weekly summary, re-read the terms, and rerun the report extraction on it. Tracked in the GitHub issue "Recreation Report: revisit after ODFW's revamp"
 - Pulse on "this week" pins; avoid labels under pins
 - Password reset by email, two-factor sign-in (deliberately out of scope for now)
 - More glyph ranges for map labels if non-Latin names matter

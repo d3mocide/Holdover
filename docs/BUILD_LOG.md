@@ -956,3 +956,10 @@ qualification. Started `codex/coast-and-daybreak` from main; both phases remain 
   a "reports paused" line in the planner UI (the existing stale label already shows the last report's date); terms for
   myodfw.com remain unread (open item in docs/ROADMAP.md). Not pushed, merged or released.
 
+### 2026-10-30 · this commit · v0.10.1 prepared and the report revisit tracked
+- **Owner decision:** ship the clearer paused-report message now as v0.10.1, track the Recreation Report as an open project
+  item and revisit it in January 2027 once ODFW has published its revamped report. The ROADMAP backlog carries the checklist.
+- **Verified:** versions 0.10.1 in `pyproject.toml`, `web/package.json` and the lockfile; backend 277 passed, frontend logic
+  tests 96 passed, production build passed.
+- **Not verified:** CI result, image publication and a pull on the deployed instance.
+

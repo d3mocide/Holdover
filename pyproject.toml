@@ -1,6 +1,6 @@
 [project]
 name = "holdover"
-version = "0.10.0"
+version = "0.10.1"
 description = "Oregon fishing planner and journal"
 license = "GPL-3.0-only"
 license-files = ["LICENSE"]
