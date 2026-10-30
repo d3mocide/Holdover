@@ -938,3 +938,21 @@ qualification. Started `codex/coast-and-daybreak` from main; both phases remain 
   runs recorded above); CI result, image publication and a pull on the deployed instance. The ROADMAP release milestone still
   says v0.9.0 until the v0.10.0 image is verified.
 
+### 2026-10-30 · this commit · ODFW paused the Recreation Report zone sections
+- **Reported (from the production owner's own investigation):** the weekly report job fails with "no zone sections found"
+  since 2026-10-24, in about 0.4 s, before any LLM call; the LLM host and stocking are healthy.
+- **Checked:** one GET of https://myodfw.com/recreation-report on 2026-10-30 (HTTP 200, 73 KB, the same request the job makes).
+  Confirmed: dated 2026-10-29, the notice "ODFW is pausing updates on parts of the Recreation Report while we revamp it", a
+  general weekend summary, and the trout stocking table; no zone sections. The notice says ODFW will still update "some of our
+  frequently updated fishing zone reports", so zones may return in part and the parser still takes whichever are present.
+  The same notice was already on the 2026-10-16 fixture while zones were listed, so the notice alone is not the cause; it only
+  classifies the failure when no zones are left.
+- **Changed:** `ZonesPaused` (a `ParseError`) is raised when no zone sections are found and the notice is present; any other
+  zero-zone page stays an ordinary parse failure. The stored raw row gets that message, so Settings shows it; `run_job` now
+  returns the error so the log line says why. The source stays stale and keeps its last good reports: marking it fresh would
+  imply new zone data, and the general summary is not mapped onto zones (that would be invented per-zone content). Fixture
+  `tests/fixtures/odfw_report/paused.html` is the live page; three tests in `tests/test_report_paused.py`.
+- **Not done / open:** ingesting the general weekly summary as an unzoned report (needs a model and UI change; not asked for);
+  a "reports paused" line in the planner UI (the existing stale label already shows the last report's date); terms for
+  myodfw.com remain unread (open item in docs/ROADMAP.md). Not pushed, merged or released.
+

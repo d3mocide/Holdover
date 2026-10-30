@@ -4,6 +4,13 @@ Versions follow `0.minor.patch` while the app is still changing quickly: a minor
 `pyproject.toml` and `web/package.json` (a test keeps them equal) and is shown in Settings and `/healthz`. Details and evidence for each change are
 in [docs/BUILD_LOG.md](docs/BUILD_LOG.md).
 
+## Unreleased
+
+**Recreation Report paused by ODFW.** ODFW removed the per-zone fishing sections from its Recreation Report page (zone
+reports stopped on 2026-10-24; the page now shows only a general weekend summary and the stocking table). The weekly job
+now says so ("ODFW has paused the zone fishing sections...") in Settings and the job log instead of "no zone sections
+found". The last report we have stays, labelled with its date, and the source shows as stale. Stocking is a separate job and is unaffected.
+
 ## 0.10.0
 
 **Database growth fix (upgrade note).** A deployed volume could grow about 1 GB a day, with seven nightly copies on top

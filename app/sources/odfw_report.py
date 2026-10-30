@@ -26,6 +26,10 @@ class ParseError(Exception):
     pass
 
 
+class ZonesPaused(ParseError):
+    """ODFW's page says it has paused the zone sections (seen 2026-10-24, "while we revamp it"). Not a parser bug."""
+
+
 @dataclass
 class ParsedReport:
     issued_on: str  # ISO date
@@ -67,6 +71,8 @@ def parse(body: bytes | str) -> ParsedReport:
             out.zones[current].extend(li.get_text(" ", strip=True) for li in el.find_all("li") if li.get_text(strip=True))
             current = None  # a zone's list ends at its <ul>; later lists are unrelated promos
     if not out.zones:
+        if "pausing updates" in block.get_text(" ", strip=True).lower():
+            raise ZonesPaused("ODFW has paused the zone fishing sections while it revamps the Recreation Report; the last report we have stays")
         raise ParseError("no zone sections found")
     out.intro = "\n".join(intro)
     return out
@@ -112,4 +118,5 @@ def run_job(session: Session, fetch: Fetcher = http_fetch) -> dict:
     status, body = fetch(URL)
     made = ingest(session, URL, status, body)
     last = session.scalar(select(RawFetch).where(RawFetch.source == SOURCE).order_by(RawFetch.id.desc()).limit(1))
-    return {"ok": bool(last and last.parse_ok == 1), "new_reports": len(made)}
+    ok = bool(last and last.parse_ok == 1)
+    return {"ok": ok, "new_reports": len(made), **({"error": last.error} if last and last.error and not ok else {})}
