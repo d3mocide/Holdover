@@ -1,4 +1,4 @@
-"""python -m app.cli <command>: migrate | seed | ingest-fixtures DIR | stocking | ingest-report FILE | llm | reports | usgs [--backfill] | nws | oha | explain
+"""python -m app.cli <command>: migrate | seed | ingest-fixtures DIR | stocking | ingest-report FILE | llm | reports | compact | usgs [--backfill] | nws | oha | explain
   accounts: create-user NAME [--admin] [--password-stdin] | reset-password NAME [--password-stdin] | list-users"""
 import glob
 import sys
@@ -115,6 +115,20 @@ def main(argv: list[str]) -> int:
         print(getattr(scheduler, f"run_{cmd}")())
     elif cmd in ("create-user", "reset-password", "list-users"):
         return _accounts(cmd, argv[1:])
+    elif cmd == "compact":  # prune old raw bodies, then rewrite the file so the freed space goes back to the disk
+        from sqlalchemy import text
+
+        from app.config import get_settings
+        from app.db import get_engine
+        from app.retention import prune_bodies, prune_forecasts, prune_readings
+        with session_factory()() as s:
+            print("emptied", prune_bodies(s, get_settings().raw_body_keep_days), "old raw bodies")
+            if get_settings().raw_body_keep_days > 0:
+                print("dropped", prune_forecasts(s), "superseded cached forecasts")
+            print("deleted", prune_readings(s, get_settings().gauge_reading_keep_days), "old gauge readings")
+        if get_settings().database_url.startswith("sqlite"):  # SQLite-only, like the backup job
+            with get_engine().connect().execution_options(isolation_level="AUTOCOMMIT") as c:
+                c.execute(text("VACUUM"))
     elif cmd == "stocking":
         from app.scheduler import run_stocking
         print(run_stocking())

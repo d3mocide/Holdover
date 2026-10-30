@@ -12,6 +12,7 @@ from sqlalchemy.orm import Session
 
 from app.config import get_settings
 from app.models import RawFetch
+from app.retention import PARSED_ONCE
 
 # A fetcher returns (status, body). Injectable so tests and fixture replays need no network.
 Fetcher = Callable[[str], tuple[int | None, bytes]]
@@ -61,10 +62,13 @@ def store_fetch(session: Session, source: str, url: str, status: int | None, bod
         .order_by(RawFetch.id.desc())
         .limit(1)
     )
-    row = RawFetch(source=source, url=url, fetched_at=now_iso(), status=status, content_hash=h, body=body)
+    unchanged = bool(prev and prev.content_hash == h)
+    # An identical repeat of a response nobody re-reads adds a row (when, status, hash) but not another copy of the body.
+    keep = None if unchanged and source in PARSED_ONCE else body
+    row = RawFetch(source=source, url=url, fetched_at=now_iso(), status=status, content_hash=h, body=keep)
     session.add(row)
     session.flush()
-    return row, bool(prev and prev.content_hash == h)
+    return row, unchanged
 
 
 def quick_fetch(url: str) -> tuple[int | None, bytes]:

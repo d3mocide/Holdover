@@ -95,7 +95,7 @@ def test_api_day_gauges_and_layers(session, monkeypatch):
     monkeypatch.setattr(api_cond, "quick_fetch", nws_fetch)
     c = TestClient(app)
     w = wb(session, "Detroit Reservoir")
-    d = c.get(f"/api/day/{w.id}").json()
+    d = c.get(f"/api/day/{w.id}?date=2026-10-17").json()   # a date inside the fixture forecast, so the test does not age out
     assert d["conditions"]["weather"]["day"] and d["conditions"]["advisories"][0]["kind"] == "algae:precaution"
     assert d["conditions"]["advisory_page"].startswith("https://www.oregon.gov")
     g = c.get("/api/gauges").json()

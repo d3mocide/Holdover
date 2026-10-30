@@ -24,6 +24,11 @@ class Settings(BaseSettings):
     # USGS: "ogc" = the Water Data API (api.waterdata.usgs.gov). "legacy" = waterservices.usgs.gov, which USGS is
     # retiring in early 2027; kept only as a fallback until then and to be deleted afterwards.
     usgs_api: str = "ogc"
+    # Bodies of bulky raw responses (USGS, NWS, ...) older than this many days are blanked; see app/retention.py. 0 keeps everything.
+    raw_body_keep_days: int = 3
+    # Stream-gauge readings older than this are deleted (nothing reads past 7 days; USGS can re-supply them). 0 keeps everything.
+    gauge_reading_keep_days: int = 90
+    backup_keep: int = 3  # nightly database copies to keep
     usgs_api_key: str = ""  # historical daily downloads; header only, never in URLs
     # Accounts. cookie_secure=None means "Secure when the request arrived over HTTPS" (directly or via the
     # reverse proxy's X-Forwarded-Proto); set true/false to force it.

@@ -41,15 +41,20 @@ def test_backup_is_a_complete_valid_copy(session, tmp_path, monkeypatch):
 
 
 @sqlite_only
-def test_only_the_last_seven_backups_are_kept(session, tmp_path, monkeypatch):
+def test_only_the_last_three_backups_are_kept(session, tmp_path, monkeypatch):
     out = _use_data_dir(tmp_path, monkeypatch)
     out.mkdir(parents=True)
     for d in range(1, 10):
         (out / f"holdover-2025010{d}.db").write_text("old")
     backup()
     names = sorted(f.name for f in out.glob("holdover-*.db"))
-    assert len(names) == 7 and names[-1] == f"holdover-{date.today():%Y%m%d}.db"
-    assert "holdover-20250101.db" not in names and "holdover-20250102.db" not in names and "holdover-20250103.db" not in names
+    assert len(names) == 3 and names[-1] == f"holdover-{date.today():%Y%m%d}.db"
+    assert names[:2] == ["holdover-20250108.db", "holdover-20250109.db"]               # the oldest were the ones removed
+    monkeypatch.setenv("BACKUP_KEEP", "5"); get_settings.cache_clear()
+    for d in range(1, 4):
+        (out / f"holdover-2025010{d}.db").write_text("old")
+    backup()
+    assert len(list(out.glob("holdover-*.db"))) == 5                                   # configurable
 
 
 def test_backup_does_nothing_on_a_non_sqlite_database(tmp_path, monkeypatch):

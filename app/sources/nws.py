@@ -7,6 +7,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.http import Fetcher, http_fetch, now_iso, store_fetch
+from app.retention import prune_forecasts
 from app.models import ForecastCache, Waterbody
 
 SOURCE = "nws"
@@ -78,6 +79,7 @@ def refresh(session: Session, wb: Waterbody, fetch: Fetcher = http_fetch) -> dic
         raw.parse_ok = 1
     session.add(ForecastCache(waterbody_id=wb.id, fetched_at=payload["fetched_at"], payload_json=json.dumps(payload)))
     session.commit()
+    prune_forecasts(session, wb.id)
     return payload
 
 

@@ -874,3 +874,54 @@ qualification. Started `codex/coast-and-daybreak` from main; both phases remain 
   marine forecasts/waves, Postgres execution, new packaged-image qualification or production rollout of these
   features. No release/version bump, merge, push or tag was made. Stop for owner review of the first tide and
   light-theme gates; the roadmap keeps the remaining work explicit.
+
+### 2026-10-29 · this commit · Database growth: cause, fix and evidence
+- **Reported:** the deployed volume grows about 1 GB a day and seven nightly copies take about 40 GB.
+- **Reproduced on the dev volume** (read-only inspection): `holdover.db` 8.6 GB after 11 days, backups 3.3 to 8.4 GB each
+  (about 40 GB). `raw_fetch.body` was nearly all of it: `usgs` 5.2 GB in 1,037 rows (about 5 MB each) and `nws` 2.6 GB in
+  44,817 rows; every other source together was under 120 MB.
+- **Cause 1 (USGS):** `GAP_AFTER_HOURS` was 1.5, but hourly gauges routinely report 1.5 to 2 h late, so 944 of 1,037 polls
+  were `continuous&time=PT3H` gap fills (2 to 5 MB, stored whole) instead of the 34 KB `latest-continuous` poll the module
+  documents. **Cause 2:** nothing ever pruned `raw_fetch`, and `VACUUM INTO` copied it nightly. NWS is ordinary hourly polling
+  of about 70 forecast points, kept forever.
+- **Fix:** gap threshold 3 h (a real outage is still filled); `app/retention.py` blanks bodies older than
+  `RAW_BODY_KEEP_DAYS` (default 3) for usgs, nws, corps, nwps, and for nifc, odf_fire and noaa_tides all but the newest good
+  body per url (their views re-read it); run before each backup; `python -m app.cli compact` prunes and `VACUUM`s once.
+  Stocking, reports, OHA and fish counts are untouched. Rows stay, so `raw_fetch_id` links hold.
+- **Rule note:** rule 5 says parsers are pure functions of stored bodies. Bodies are still stored before parsing; only old
+  bulky ones are dropped. This is a retention decision for the owner to confirm.
+- **Verified:** a copy of the dev database (the dev volume itself was not changed): 8.6 GB to 2.0 GB after `compact`
+  (29,906 + 480 bodies blanked; the first run with a 14-day default emptied 0, which is why the default is 3). A first
+  version protected the newest body per url for USGS too and left 3.3 GB, because paged USGS urls carry unique cursors; a
+  test now covers it. New tests: retention (4) and the reporting-lag case. Full suite 269 passed, 1 failed:
+  `test_conditions.py::test_api_day_gauges_and_layers` fails identically on the untouched tree (not caused by this change,
+  not investigated).
+- **Second pass (owner approved the retention policy; "store only unique data"):** audited what is ever read back. Nothing
+  reads `gauge_reading` beyond 7 days (charts allow 24 h or 168 h, the flow factor uses 7 days, seasonal context comes from the
+  separate daily baseline, and each trip stores its own `conditions_json`). `forecast_cache` is only read newest-first, yet
+  kept 14,939 rows (184 MB, about 17 MB a day) for 110 waterbodies. Added: only the newest cached forecast per waterbody is
+  kept (trimmed on every refresh and nightly); an identical repeat of a USGS/NWS/Corps/NWPS response stores its row but no
+  second body (about 45% of NWS fetches); NWS bodies kept 1 day; USGS/NWS fetch rows (nothing references them) deleted after
+  30 days. Fire, tide, stocking, report, OHA and fish-count bodies are unchanged.
+- **Measured (copy of the dev DB, 11 days of old-rate data):** 8.6 GB to 677 MB after `compact`: 44,160 bodies blanked, 14,829
+  cached forecasts dropped, `raw_fetch` 8.0 GB to 591 MB. Of that 591 MB, 428 MB is the last 3 days of old-rate USGS gap fills
+  and ages out; steady state for the same table is about 110 MB (NWS, one day) plus about 25 MB of row metadata plus small
+  change. Tests: 272 passed, 1 failed (the same `test_api_day_gauges_and_layers` failure on the untouched tree).
+- **Six-month projection (an estimate from the 11 to 18 days measured, not observed):** about 0.9 GB live (range 0.8 to 1.1):
+  `gauge_reading` about 450 MB (2.5 MB a day, half the total), cached/other tables about 110 MB, reservoir readings about
+  70 MB, bounded raw bodies and rows about 170 MB, raw stocking/report pages kept whole up to about 150 MB (dev bursts make this
+  uncertain). Seven nightly copies about 6 GB. The old rate (about 0.8 GB a day) would have reached roughly 140 GB live.
+- **Not verified:** the deployed instance (not touched), steady-state growth over several days after the fix, Postgres, a
+  restore from a pruned backup. Open decision: cap `gauge_reading` (for example 90 days would hold it near 225 MB).
+
+### 2026-10-30 · this commit · Gauge-reading cap and fewer backups (owner decision)
+- **Decision:** the owner approved capping `gauge_reading` and keeping 3 nightly copies instead of 7. Added
+  `GAUGE_READING_KEEP_DAYS` (default 90, 0 = forever) and `BACKUP_KEEP` (default 3, minimum 1). Readings are deleted by the
+  nightly job (before the copy) and by `compact`. Nothing reads past 7 days, so no view changes.
+- **Projection change (estimate, not observed):** `gauge_reading` stops at about 225 MB (2.5 MB a day for 90 days), so six
+  months is about 0.7 GB live (was 0.9) and 3 copies are about 2 GB (was 6 GB).
+- **Verified:** retention test for the cap and for 0 = keep everything; the backup rotation test now expects 3 and a
+  `BACKUP_KEEP=5` override (the old "last seven" assertion was changed to match this decision, not weakened). Full suite result below.
+- **Not verified:** running the cap on the dev database or deployed instance; the first nightly prune after deploying deletes
+  everything older than 90 days in one transaction.
+

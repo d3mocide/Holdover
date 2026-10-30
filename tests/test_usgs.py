@@ -144,6 +144,11 @@ def test_a_stale_gauge_triggers_a_bounded_gap_fill(session):
     assert "time=PT24H" in asked(session)                                  # never more than a day
 
 
+def test_normal_reporting_lag_does_not_turn_every_poll_into_a_gap_fill(session):
+    seed_waterbodies(session); fill(session, hours_ago_newest=2.0)    # hourly gauges routinely arrive this late
+    assert "/latest-continuous/items?" in asked(session)              # was a 2 MB download stored whole every half hour
+
+
 def test_a_gauge_that_cannot_reach_two_days_does_not_cause_a_weekly_fetch_every_poll(session):
     seed_waterbodies(session)
     assert "time=P7D" in asked(session)                                    # first poll: backfill

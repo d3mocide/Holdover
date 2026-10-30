@@ -10,7 +10,7 @@ Everything that matters is in the `holdover-data` Docker volume, mounted at `/da
 | --- | --- | --- |
 | `/data/holdover.db` | The SQLite database: scraped data, accounts, journals, gear | **Yes** |
 | `/data/photos/` | Journal and gear photos | **Yes** (not inside the database) |
-| `/data/backup/` | Nightly database copies, the last 7 | Copy them off the machine |
+| `/data/backup/` | Nightly database copies, the last 3 (`BACKUP_KEEP`) | Copy them off the machine |
 | `/data/tiles/oregon.pmtiles` | The basemap | No: re-download (see [basemap.md](basemap.md)) |
 
 The container is disposable; the volume is not. `docker compose down` keeps the volume, `down -v` **deletes it**.
@@ -18,9 +18,17 @@ The container is disposable; the volume is not. `docker compose down` keeps the 
 ## Backups
 
 - A job runs at 03:30 every night (`VACUUM INTO`, which is a consistent copy even while the app is writing) and keeps
-  the last 7 in `/data/backup/holdover-YYYYMMDD.db`. It only covers the database. **Photos are not included.**
+  the last `BACKUP_KEEP` (default 3) in `/data/backup/holdover-YYYYMMDD.db`. It only covers the database. **Photos are not included.**
 - The nightly copies live in the same volume as the database, so they do not protect against losing the machine or
   the volume. Copy `/data/backup/` and `/data/photos/` somewhere else on a schedule (another disk, another machine).
+- Raw responses from the busy sources (USGS, NWS, Corps, NWPS, fire, tides) are kept whole for `RAW_BODY_KEEP_DAYS`
+  (default 3, NWS 1, 0 = forever); older bodies are blanked before each backup (the row and its parsed readings stay; USGS and NWS
+  fetch rows go after 30 days, and only the newest cached forecast per waterbody is kept). The file
+  does not shrink by itself, since freed space is reused. After upgrading an instance that has grown large, reclaim it once
+  (needs free disk of about the database size, and blocks writes while it runs):
+  `docker compose exec holdover python -m app.cli compact`
+- Stream-gauge readings older than `GAUGE_READING_KEEP_DAYS` (default 90, 0 = forever) are deleted by the same job; nothing
+  reads past 7 days and USGS can re-supply them.
 - Take one now: `docker compose exec holdover python -c "from app.scheduler import backup; backup()"`
 - Copy it out: `docker compose cp holdover:/data/backup/holdover-YYYYMMDD.db .`
 - Photos: `docker compose cp holdover:/data/photos ./photos-backup`

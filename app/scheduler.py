@@ -256,6 +256,13 @@ def backup() -> None:
 
     if not get_settings().database_url.startswith("sqlite"):
         return
+    from app.retention import prune_bodies, prune_forecasts, prune_readings
+
+    with session_factory()() as s:  # prune first so the copy is the small one
+        if get_settings().raw_body_keep_days > 0:
+            prune_bodies(s, get_settings().raw_body_keep_days)
+            prune_forecasts(s)
+        prune_readings(s, get_settings().gauge_reading_keep_days)
     d = os.path.join(get_settings().data_dir, "backup")
     os.makedirs(d, exist_ok=True)
     dest = os.path.join(d, f"holdover-{date.today():%Y%m%d}.db")
@@ -263,7 +270,7 @@ def backup() -> None:
         os.remove(dest)
     with get_engine().connect() as c:
         c.execute(text(f"VACUUM INTO '{dest}'"))
-    for old in sorted(glob.glob(os.path.join(d, "holdover-*.db")))[:-7]:
+    for old in sorted(glob.glob(os.path.join(d, "holdover-*.db")))[:-max(get_settings().backup_keep, 1)]:
         os.remove(old)
 
 

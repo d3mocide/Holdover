@@ -35,7 +35,9 @@ PAGE_LIMIT = 10000
 BACKFILL_EVERY_HOURS = 6  # a gauge that can never reach two days of history must not trigger a week-long fetch every poll
 MAX_PAGES = 12
 LATEST_MAX_AGE_DAYS = 3  # `latest-continuous` returns the newest value of every series, even a sensor that stopped years ago
-GAP_AFTER_HOURS = 1.5  # the newest reading is older than this: fetch the missing stretch
+# The newest reading is older than this: fetch the missing stretch. Hourly gauges report late, so a gauge 1.5 to 2 hours behind is
+# normal; at 1.5 nearly every poll became a 2 MB gap fill, stored whole.
+GAP_AFTER_HOURS = 3.0
 
 
 class ParseError(Exception):

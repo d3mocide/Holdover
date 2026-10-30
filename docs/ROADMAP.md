@@ -209,6 +209,7 @@ its server.
 - [ ] Watch the scheduler for a day (timings, `/healthz`)
 - [ ] Choose a local model; run extraction and explanations on saved reports and review the output. **Partly done 2026-10-18:** `gemma4-e4b` on the owner's server extracted and summarised the saved report (see the build log); explanations and pack intros not yet run, quality reviewed on one report only
 - [x] Restore a backup into a fresh container (drill done 2026-10-18; see [operations.md](operations.md)). Still to do: copy backups and photos off the machine
+- [x] **Database growth (found 2026-10-29)**: the USGS gap-fill threshold sat inside normal reporting lag, so most polls stored a 2 to 5 MB response, and NWS stored 4,000 responses a day; a dev database reached 8.6 GB and the 7 nightly copies 40 GB. Fixed: threshold 3 h; bodies of bulky sources blanked after `RAW_BODY_KEEP_DAYS` (3; NWS 1); identical repeats store no second body; USGS/NWS fetch rows dropped after 30 days; only the newest cached forecast per waterbody kept; `python -m app.cli compact` reclaims the file once. A dev copy went 8.6 GB to 0.68 GB. `gauge_reading` capped at `GAUGE_READING_KEEP_DAYS` (90) and nightly copies cut from 7 to `BACKUP_KEEP` (3), both owner-approved 2026-10-30. Projected about 0.7 GB live and about 2 GB of copies at six months (build log)
 - [ ] Data review: 7 unpinned waterbodies, 4 likely and 12 unverified pins, fishery hints, gauge links
 - [x] Schema runs on Postgres 16: 115 tests plus the browser tests pass on it (SQLite-to-Postgres data copy not built)
 
