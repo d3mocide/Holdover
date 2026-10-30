@@ -4,7 +4,14 @@ Versions follow `0.minor.patch` while the app is still changing quickly: a minor
 `pyproject.toml` and `web/package.json` (a test keeps them equal) and is shown in Settings and `/healthz`. Details and evidence for each change are
 in [docs/BUILD_LOG.md](docs/BUILD_LOG.md).
 
-## Unreleased
+## 0.10.0
+
+**Database growth fix (upgrade note).** A deployed volume could grow about 1 GB a day, with seven nightly copies on top
+(40 GB in a week on a dev copy). USGS gap fills no longer fire on normal reporting lag, and old raw responses, superseded
+cached forecasts and gauge readings older than 90 days are pruned nightly before the backup. Nightly copies kept: 3 (was 7).
+Settings: `RAW_BODY_KEEP_DAYS` (3), `GAUGE_READING_KEEP_DAYS` (90), `BACKUP_KEEP` (3); 0 keeps everything. **After upgrading a
+large instance run once** `docker compose exec holdover python -m app.cli compact` (needs free disk about the database
+size, blocks writes while it runs), then delete the old oversized backups. No schema migration.
 
 **Coast & tides (first gate).** NOAA CO-OPS reference-station browsing under Gauges, predicted high/low times in
 Pacific time and feet above MLLW, exact saved coverage, retrieval/stale labels and cached offline reads. Five
@@ -12,8 +19,8 @@ Oregon instrument locations come from NOAA metadata; no fishing-access or safety
 warms one due station per hourly job and retains the last good response on failure. No new schema, key or dependency.
 
 **Daybreak.** A fourth opt-in light theme with warm paper, dark fir text, pale coastal water, dense light glass,
-softer shadows and contrast-tested controls/icons. Fir & Steelhead remains the default. Both features are
-unreleased; marine forecasts, waves/buoys, coastal map layers and outdoor phone qualification remain open.
+softer shadows and contrast-tested controls/icons. Fir & Steelhead remains the default. Both are first gates;
+marine forecasts, waves/buoys, coastal map layers and outdoor phone qualification remain open.
 
 ## 0.9.0
 

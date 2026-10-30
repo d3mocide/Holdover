@@ -925,3 +925,16 @@ qualification. Started `codex/coast-and-daybreak` from main; both phases remain 
 - **Not verified:** running the cap on the dev database or deployed instance; the first nightly prune after deploying deletes
   everything older than 90 days in one transaction.
 
+### 2026-10-30 · this commit · v0.10.0 prepared (coast tides, Daybreak, database growth fix)
+- **What:** version 0.10.0 in `pyproject.toml`, `web/package.json` and the lockfile; CHANGELOG "Unreleased" became 0.10.0 with
+  the database-growth upgrade note. The owner chose to release the whole branch, which includes the coast tide and Daybreak
+  first gates that the previous entry left for owner review; this is that owner decision, not new evidence for those gates.
+- **Test fix:** `test_api_day_gauges_and_layers` asked for "today" against a fixture forecast covering 17 to 18 Oct, so it
+  failed once the fixture aged out (found on 2026-10-29, not caused by the growth work). It now asks for 2026-10-17. A
+  forecast that picks no day for a date outside its window is correct behaviour, so only the test changed.
+- **Verified:** full backend suite passed after reinstalling the editable package (the version test read stale 0.9.0 package
+  metadata until then; a fresh CI install does not have that problem); frontend logic tests and the production build pass.
+- **Not verified:** browser e2e and axe were not re-run for this commit (no UI or sync change since the coast/Daybreak
+  runs recorded above); CI result, image publication and a pull on the deployed instance. The ROADMAP release milestone still
+  says v0.9.0 until the v0.10.0 image is verified.
+
